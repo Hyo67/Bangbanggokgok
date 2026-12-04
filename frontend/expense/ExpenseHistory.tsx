@@ -5,15 +5,19 @@
 import { convertToKRW, type Expense } from '@/shared/domain';
 import type { KeyboardEvent } from 'react';
 import { errorText } from '../common/api';
-import { fmtDate, localMoney, sum, won } from '../common/format';
+import { localMoney, sum, won } from '../common/format';
 import { categoryLook, Icon } from '../common/Icon';
 import { SheetHead, useSheet, useToast } from '../common/overlay';
 import { SettleCreateSheet } from '../settlement/SettleCreateSheet';
 import { useTrip } from '../trip/TripContext';
 import { ExpenseEditSheet } from './ExpenseEditSheet';
 
-// 카테고리 비중 막대의 회색 단계 수 (globals.css의 .shade-*)
+// 카테고리 비중 막대의 색 단계 수 (globals.css의 .shade-*)
 const SHADES = 5;
+
+// 내역 왼쪽 날짜 열: 12.4 / 금
+const dayNum = (date: string) => date.slice(5).split('-').map(Number).join('.');
+const dayName = (date: string) => '일월화수목금토'[new Date(`${date}T00:00:00`).getDay()];
 
 export function ExpenseHistory() {
   const { trip, memberName, categoryOf, mutate, selection, setSelection, filter, setFilter } = useTrip();
@@ -30,6 +34,8 @@ export function ExpenseHistory() {
   for (const e of shown) groups.set(e.date, [...(groups.get(e.date) ?? []), e]);
   const dates = [...groups.keys()].sort().reverse();
 
+  // 카테고리마다 정해진 색 단계를 비중 막대와 범례에 쓴다.
+  const shadeOf = (categoryId: string) => `shade-${Math.max(0, trip.categories.findIndex((c) => c.categoryId === categoryId)) % SHADES}`;
   const byCat = trip.categories
     .map((c) => ({ c, krw: sum(trip.expenses.filter((e) => e.categoryId === c.categoryId).map(krwOf)) }))
     .filter((x) => x.krw > 0);
@@ -126,7 +132,6 @@ export function ExpenseHistory() {
     const locked = Boolean(selection) && e.isSettled;
     const status = e.isSettled ? settledStatus.get(e.expenseId) : undefined;
     const done = status === 'COMPLETED';
-    const look = categoryLook(categoryOf(e.categoryId));
     return (
       <li
         key={e.expenseId}
@@ -135,37 +140,26 @@ export function ExpenseHistory() {
         role={selection ? 'checkbox' : undefined}
         aria-checked={selection ? isPicked : undefined}
         aria-disabled={locked || undefined}
-        onClick={() => (locked ? undefined : selection ? toggle(e.expenseId) : edit(e.expenseId))}
+        onClick={() => (locked ? undefined : selection ? toggle(e.expenseId) : openActions(e))}
         onKeyDown={onRowKey}
       >
-        {selection && <span className="tick">{isPicked && <Icon name="check" size={14} />}</span>}
-        <span className="cat-ic">
-          <Icon name={look.icon} size={18} />
-        </span>
-        <div className="exp-main">
-          <strong>
-            {e.caption}
-            {status && <span className={`badge ${status.toLowerCase()}`}>{done ? '정산 완료' : '정산 요청됨'}</span>}
-          </strong>
-          <small>
-            {e.currency === 'KRW' ? '원화 결제' : localMoney(trip, e.amount, e.currency)} · {memberName(e.memberId)}
-            {e.currency !== 'KRW' && e.exchangeRate != null && ` · 실시간 ${e.exchangeRate.toLocaleString('ko-KR', { maximumSignificantDigits: 4 })}원`}
-          </small>
+        <div className="exp-top">
+          {selection ? (
+            <span className="tick">{isPicked && <Icon name="check" size={12} />}</span>
+          ) : (
+            <span className="exp-ic" title={categoryOf(e.categoryId)?.name}>
+              <Icon name={categoryLook(categoryOf(e.categoryId)).icon} size={18} />
+            </span>
+          )}
+          <strong>{e.caption}</strong>
+          <b className={`exp-krw ${krw == null ? 'muted' : ''}`}>{krw == null ? '환율 미확정' : won(krw)}</b>
         </div>
-        <b className={`exp-krw ${krw == null ? 'muted' : ''}`}>{krw == null ? '환율 미확정' : won(krw)}</b>
-        {!selection && (
-          <button
-            type="button"
-            className="more"
-            aria-label={`${e.caption} 더보기`}
-            onClick={(ev) => {
-              ev.stopPropagation();
-              openActions(e);
-            }}
-          >
-            <Icon name="etc" />
-          </button>
-        )}
+        <p className="exp-sub">
+          {e.currency === 'KRW' ? '원화 결제' : localMoney(trip, e.amount, e.currency)} · {memberName(e.memberId)}
+          {e.currency !== 'KRW' && e.exchangeRate != null && ` · 실시간 ${e.exchangeRate.toLocaleString('ko-KR', { maximumSignificantDigits: 4 })}원`}
+        </p>
+        {e.memo && <p className="exp-memo">{e.memo}</p>}
+        {status && <span className={`badge ${status.toLowerCase()}`}>{done ? '정산 완료' : '정산 요청됨'}</span>}
       </li>
     );
   };
@@ -189,14 +183,14 @@ export function ExpenseHistory() {
         {allKrw > 0 && (
           <div className="mix">
             <div className="mix-bar">
-              {byCat.map((x, i) => (
-                <i key={x.c.categoryId} className={`shade-${i % SHADES}`} style={{ flex: x.krw }} />
+              {byCat.map((x) => (
+                <i key={x.c.categoryId} className={shadeOf(x.c.categoryId)} style={{ flex: x.krw }} />
               ))}
             </div>
             <ul>
-              {byCat.map((x, i) => (
+              {byCat.map((x) => (
                 <li key={x.c.categoryId}>
-                  <i className={`shade-${i % SHADES}`} />
+                  <i className={shadeOf(x.c.categoryId)} />
                   {x.c.name} {Math.round((x.krw / allKrw) * 100)}%
                 </li>
               ))}
@@ -230,8 +224,8 @@ export function ExpenseHistory() {
         dates.map((date) => (
           <section key={date} className="day">
             <h2>
-              <span>{fmtDate(date, 'long')}</span>
-              <span>{pending ? '' : won(sum(groups.get(date)!.map(krwOf)))}</span>
+              <b>{dayNum(date)}</b>
+              <span>{dayName(date)}</span>
             </h2>
             <ul className="exp-list">{groups.get(date)!.map(row)}</ul>
           </section>

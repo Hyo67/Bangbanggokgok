@@ -5,7 +5,7 @@
 import { useState, type ChangeEvent, type ReactNode } from 'react';
 import type { Currency, Expense, Trip, TripCategory } from '@/shared/domain';
 import { api, errorText } from '../common/api';
-import { Icon } from '../common/Icon';
+import { categoryLook, Icon } from '../common/Icon';
 import { fmtDate, parseAmount, rateLabel, won } from '../common/format';
 import { useSheet, useToast } from '../common/overlay';
 import { CategorySheet } from '../trip/CategorySheet';
@@ -110,11 +110,12 @@ function Hint({ trip, draft, onChange }: { trip: Trip; draft: ExpenseDraft; onCh
       <p>{body}</p>
       {live ? (
         <button type="button" className="rate-btn" onClick={() => onChange({ ...draft, rateMode: 'fixed' })}>
+          <Icon name="swap" size={12} />
           고정 환율로
         </button>
       ) : (
         <button type="button" className="rate-btn" disabled={loading} onClick={useLiveRate}>
-          <Icon name="refresh" size={12} />
+          <Icon name="swap" size={12} />
           {loading ? '조회 중' : '실시간 환율로'}
         </button>
       )}
@@ -122,7 +123,7 @@ function Hint({ trip, draft, onChange }: { trip: Trip; draft: ExpenseDraft; onCh
   );
 }
 
-// 밑줄 입력으로만 구성한다: 위쪽 카테고리 상자, 가운데 큰 항목·금액, 아래쪽 작은 날짜·지출자·메모
+// 한 덩어리로 작게 모은다: 카테고리, 한 줄의 항목·금액, 환율 한 줄, 날짜·지출자·메모 한 줄, 가운데 큰 항목·금액, 아래쪽 작은 날짜·지출자·메모
 export function ExpenseFields({ draft, onChange }: { draft: ExpenseDraft; onChange(next: ExpenseDraft): void }) {
   const { trip, me } = useTrip();
   const sheet = useSheet();
@@ -136,9 +137,11 @@ export function ExpenseFields({ draft, onChange }: { draft: ExpenseDraft; onChan
     <div className="composer">
       <div className="cats" role="radiogroup" aria-label="카테고리">
         {cats.map((c) => (
-          <label key={c.categoryId} className="cat">
+          // 기본 카테고리는 아이콘만 보이고, 고른 카테고리와 직접 만든 카테고리는 이름도 보인다.
+          <label key={c.categoryId} className={`cat ${c.isDefault ? 'iconic' : ''}`} title={c.name}>
             <input type="radio" name="categoryId" value={c.categoryId} checked={c.categoryId === categoryId} onChange={set('categoryId')} />
-            {c.name}
+            <Icon name={categoryLook(c).icon} size={16} />
+            <span className="cat-name">{c.name}</span>
           </label>
         ))}
         <button
@@ -151,28 +154,28 @@ export function ExpenseFields({ draft, onChange }: { draft: ExpenseDraft; onChan
           <Icon name="plus" size={14} />
         </button>
       </div>
-      <input
-        name="caption"
-        className="big-input"
-        placeholder="어디에 썼나요?"
-        aria-label="항목"
-        maxLength={40}
-        autoComplete="off"
-        value={draft.caption}
-        onChange={set('caption')}
-      />
-      <div className="amount-row">
+      <div className="entry">
+        <input
+          name="caption"
+          className="entry-caption"
+          placeholder="어디에 썼나요?"
+          aria-label="항목"
+          maxLength={40}
+          autoComplete="off"
+          value={draft.caption}
+          onChange={set('caption')}
+        />
         <label className="cur">
           <select name="currency" aria-label="통화" value={draft.currency} onChange={set('currency')}>
             {[trip.currencyCode, 'KRW'].map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
-          <Icon name="down" size={14} />
+          <Icon name="down" size={12} />
         </label>
         <input
           name="amount"
-          className="big-input amount"
+          className="entry-amount"
           inputMode="decimal"
           placeholder="0"
           aria-label="금액"
@@ -184,7 +187,6 @@ export function ExpenseFields({ draft, onChange }: { draft: ExpenseDraft; onChan
       <Hint trip={trip} draft={draft} onChange={onChange} />
       <div className="meta">
         <label className="mini">
-          <Icon name="calendar" size={15} />
           {draft.date ? fmtDate(draft.date) : '날짜'}
           {/* 보이는 글자는 짧게 두고, 투명한 날짜 입력을 위에 덮어 누르면 달력이 열리게 한다. */}
           <input
@@ -202,7 +204,6 @@ export function ExpenseFields({ draft, onChange }: { draft: ExpenseDraft; onChan
           />
         </label>
         <label className="mini">
-          <Icon name="user" size={15} />
           <select name="memberId" aria-label="지출한 사람" value={draft.memberId} onChange={set('memberId')}>
             {trip.members.map((m) => (
               <option key={m.memberId} value={m.memberId}>
@@ -213,7 +214,6 @@ export function ExpenseFields({ draft, onChange }: { draft: ExpenseDraft; onChan
           </select>
         </label>
         <label className="mini mini-grow">
-          <Icon name="note" size={15} />
           <input name="memo" placeholder="메모" aria-label="메모" maxLength={200} autoComplete="off" value={draft.memo} onChange={set('memo')} />
         </label>
       </div>

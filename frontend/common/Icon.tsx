@@ -79,6 +79,7 @@ const PATHS = {
       <path d="M20 4v5h-5" />
     </>
   ),
+  swap: <path d="M4 8h15M15.5 4.5L19 8l-3.5 3.5M20 16H5M8.5 12.5L5 16l3.5 3.5" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   exit: <path d="M14 4H5v16h9M10 12h10M16.5 8.5L20 12l-3.5 3.5" />,
   next: <path d="M9 5l7 7-7 7" />,
