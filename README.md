@@ -23,7 +23,7 @@ npm run dev            # http://localhost:3000
 ```
 
 - `DATABASE_URL`을 비워 두면 로컬에서는 임베디드 Postgres(PGlite)가 `.pglite/` 폴더에 데이터를 저장한다. 스키마는 처음 실행할 때 `db/schema.sql`로 자동으로 만들어진다.
-- 환율은 인증키 없이 네이버 환율 검색에서 가져온다. 화면을 빠르게 살펴보려면 첫 화면의 **샘플 여행방 둘러보기**를 쓴다(샘플 환율 ฿1 = 42원).
+- 환율은 인증키 없이 네이버 환율 검색에서 가져온다. 화면을 빠르게 살펴보려면 랜딩페이지의 **See a sample trip**을 쓴다(여행방이 하나도 없을 때 보인다)(샘플 환율 ฿1 = 42원).
 
 ## 배포 (Vercel + Supabase)
 
@@ -52,7 +52,7 @@ frontend/                    화면 (React)
   expense/                   Expense — 지출 기록, 지출 내역, 지출 수정
   settlement/                Settlement — 정산 요청 만들기·목록
   common/                    아이콘, 시트·토스트, 포맷, API 호출
-  styles/globals.css
+  styles/                    globals.css, typography.css(폰트 토큰), typography.md(폰트 시스템 가이드)
 backend/                     서버 로직 (Route Handlers가 호출)
   trip/tripService.ts        TripService    — createTrip, addMember, removeMember, addCategory
   trip/memberService.ts      MemberService  — updateName, leaveTrip
@@ -72,7 +72,9 @@ User 모듈은 회원가입이 없으므로 서버에 계정을 두지 않고 �
 
 | 경로 | 화면 |
 | --- | --- |
-| `/` | 여행방 만들기 |
+| `/` | 접속 주소 — 최근에 연 여행방이 있으면 바로 열고, 없으면 랜딩페이지 |
+| `/home` | 랜딩페이지 — 인사말, 여행방 만들기(+) 모달, 여행방 목록 버튼. 나가기 버튼으로 오는 곳 |
+| `/trips` | 이 브라우저에서 연 여행방 목록 |
 | `/t/:tripId` | 초대 링크의 첫 화면 — 위에서 지출 기록, 아래로 스크롤하면 요약과 지출 내역 (수정·삭제·순서 변경, 정산 항목 선택) |
 | `/t/:tripId/list` | 예전 링크 호환용 — `/t/:tripId`로 이동 |
 | `/t/:tripId/settle` | 정산 요청 목록 |

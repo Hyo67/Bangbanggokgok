@@ -51,7 +51,7 @@ export function SheetFrame({ children, onClose, dismissible = true }: { children
 export const SheetHead = ({ title, onClose }: { title: ReactNode; onClose: () => void }) => (
   <div className="sheet-head">
     <h2>{title}</h2>
-    <button type="button" className="round sm" onClick={onClose} aria-label="닫기">
+    <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">
       <Icon name="x" size={18} />
     </button>
   </div>

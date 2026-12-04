@@ -6,6 +6,7 @@ import type { Trip } from '@/shared/domain';
 
 const meKey = (tripId: string) => `bbgg:me:${tripId}`;
 const RECENT_KEY = 'bbgg:recent';
+const MAX_RECENT = 100;
 
 const read = (key: string) => {
   try {
@@ -36,6 +37,10 @@ export const forgetMe = (tripId: string) => {
 export interface RecentTrip {
   tripId: string;
   title: string;
+  // 예전에 저장된 항목에는 없다.
+  startDate?: string;
+  endDate?: string;
+  currencyCode?: string;
 }
 
 export function recentTrips(): RecentTrip[] {
@@ -48,9 +53,12 @@ export function recentTrips(): RecentTrip[] {
 }
 
 export function rememberTrip(trip: Trip) {
-  const list = [{ tripId: trip.tripId, title: trip.title }, ...recentTrips().filter((t) => t.tripId !== trip.tripId)];
-  write(RECENT_KEY, JSON.stringify(list.slice(0, 5)));
+  const { tripId, title, startDate, endDate, currencyCode } = trip;
+  const list: RecentTrip[] = [{ tripId, title, startDate, endDate, currencyCode }, ...recentTrips().filter((t) => t.tripId !== tripId)];
+  write(RECENT_KEY, JSON.stringify(list.slice(0, MAX_RECENT)));
 }
+
+export const forgetTrip = (tripId: string) => write(RECENT_KEY, JSON.stringify(recentTrips().filter((t) => t.tripId !== tripId)));
 
 // 방금 만든 여행방이면 들어가자마자 공유 안내를 띄운다.
 let justCreated: string | null = null;

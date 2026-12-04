@@ -3,6 +3,7 @@ import { HttpError } from '@/backend/common/errors';
 import { loadTrip } from '@/backend/trip/tripRepository';
 import { Notice } from '@/frontend/common/Notice';
 import { TripShell } from '@/frontend/trip/TripShell';
+import { ForgetTrip } from '@/frontend/user/ForgetTrip';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,13 @@ export default async function TripLayout({ params, children }: { params: Promise
     const trip = await loadTrip(tripId);
     return <TripShell initialTrip={trip}>{children}</TripShell>;
   } catch (err) {
-    if (err instanceof HttpError) return <Notice message={err.message} />;
+    if (err instanceof HttpError)
+      return (
+        <>
+          {err.status === 404 && <ForgetTrip tripId={tripId} />}
+          <Notice message={err.message} />
+        </>
+      );
     throw err;
   }
 }

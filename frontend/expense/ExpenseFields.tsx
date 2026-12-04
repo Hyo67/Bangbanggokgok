@@ -122,7 +122,7 @@ function Hint({ trip, draft, onChange }: { trip: Trip; draft: ExpenseDraft; onCh
   );
 }
 
-// 회색 카드 하나에 입력을 모은다: 위쪽 카테고리 칩, 가운데 큰 항목·금액, 아래쪽 작은 날짜·지출자·메모
+// 밑줄 입력으로만 구성한다: 위쪽 카테고리 상자, 가운데 큰 항목·금액, 아래쪽 작은 날짜·지출자·메모
 export function ExpenseFields({ draft, onChange }: { draft: ExpenseDraft; onChange(next: ExpenseDraft): void }) {
   const { trip, me } = useTrip();
   const sheet = useSheet();

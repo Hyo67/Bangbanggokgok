@@ -2,6 +2,7 @@
 
 // 여행방 정보·초대 링크·멤버 시트 (Member.updateName, Member.leaveTrip)
 
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { currencyOf } from '@/shared/domain';
 import { errorText } from '../common/api';
@@ -10,6 +11,7 @@ import { Icon } from '../common/Icon';
 import { SheetHead, useSheet, useToast } from '../common/overlay';
 import { useLiveRate } from '../currency/useLiveRate';
 import { NameGate } from '../user/NameGate';
+import { forgetTrip } from '../user/userService';
 import { copyShareLink, shareUrl } from './share';
 import { useTrip } from './TripContext';
 
@@ -17,6 +19,7 @@ export function TripInfoSheet({ close, created = false }: { close(): void; creat
   const { trip, me, setMe, mutate, memberName } = useTrip();
   const toast = useToast();
   const sheet = useSheet();
+  const router = useRouter();
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState('');
   const currency = currencyOf(trip.currencyCode);
@@ -44,6 +47,8 @@ export function TripInfoSheet({ close, created = false }: { close(): void; creat
     try {
       await mutate('DELETE', `/members/${me}`);
       close();
+      forgetTrip(trip.tripId);
+      router.push('/home');
       setMe(null);
       toast('여행방에서 나갔어요');
     } catch (err) {
@@ -117,9 +122,6 @@ export function TripInfoSheet({ close, created = false }: { close(): void; creat
         (renaming ? (
           <form className="inline-form" onSubmit={rename}>
             <label className="field field-grow">
-              <span className="field-ic">
-                <Icon name="user" />
-              </span>
               <input name="name" maxLength={12} autoComplete="off" autoFocus value={name} onChange={(e) => setName(e.target.value)} aria-label="새 이름" />
             </label>
             <button className="btn primary">저장</button>

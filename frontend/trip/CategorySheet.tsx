@@ -52,7 +52,7 @@ export function CategorySheet({ close }: { close(): void }) {
           return (
             <li key={c.categoryId}>
               <span className="row-label">
-                <span className="cat-ic sm">
+                <span className="cat-ic">
                   <Icon name={look.icon} size={18} />
                 </span>
                 {c.name}
@@ -60,7 +60,7 @@ export function CategorySheet({ close }: { close(): void }) {
               {c.isDefault ? (
                 <span className="badge">기본</span>
               ) : (
-                <button type="button" className="round sm" aria-label={`${c.name} 삭제`} onClick={() => remove(c.categoryId, c.name)}>
+                <button type="button" className="icon-btn" aria-label={`${c.name} 삭제`} onClick={() => remove(c.categoryId, c.name)}>
                   <Icon name="trash" size={18} />
                 </button>
               )}
@@ -70,9 +70,6 @@ export function CategorySheet({ close }: { close(): void }) {
       </ul>
       <form className="inline-form" onSubmit={add}>
         <label className="field field-grow">
-          <span className="field-ic">
-            <Icon name="tag" />
-          </span>
           <input name="name" placeholder="새 카테고리 (예: 투어)" maxLength={10} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <button className="btn primary">추가</button>

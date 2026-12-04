@@ -61,7 +61,7 @@ export function SettleView() {
     });
     const open = st.status !== 'CANCELLED';
     return (
-      <article key={st.settlementId} className={`card st-card ${st.status.toLowerCase()}`}>
+      <article key={st.settlementId} className={`st-card ${st.status.toLowerCase()}`}>
         <header>
           <span className={`badge ${st.status.toLowerCase()}`}>{STATUS_LABEL[st.status]}</span>
           <time>{fmtDate(st.createdAt.slice(0, 10))} 요청</time>
@@ -82,7 +82,7 @@ export function SettleView() {
                 open && (
                   <button
                     type="button"
-                    className={`pill ${t.status === 'COMPLETED' ? 'on' : ''}`}
+                    className={`chip sm ${t.status === 'COMPLETED' ? 'on' : ''}`}
                     aria-pressed={t.status === 'COMPLETED'}
                     onClick={() => toggleTarget(st, t)}
                   >

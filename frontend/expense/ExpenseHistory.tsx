@@ -139,7 +139,7 @@ export function ExpenseHistory() {
         onKeyDown={onRowKey}
       >
         {selection && <span className="tick">{isPicked && <Icon name="check" size={14} />}</span>}
-        <span className="cat-ic sm">
+        <span className="cat-ic">
           <Icon name={look.icon} size={18} />
         </span>
         <div className="exp-main">
@@ -205,12 +205,12 @@ export function ExpenseHistory() {
         )}
       </div>
       <div className="list-bar">
-        <div className="pills" role="tablist" aria-label="카테고리 필터">
+        <div className="tabs" role="tablist" aria-label="카테고리 필터">
           {[{ categoryId: 'all', name: '전체' }, ...trip.categories].map((c) => (
             <button
               key={c.categoryId}
               type="button"
-              className={`pill ${filter === c.categoryId ? 'on' : ''}`}
+              className={`tab ${filter === c.categoryId ? 'on' : ''}`}
               role="tab"
               aria-selected={filter === c.categoryId}
               onClick={() => setFilter(c.categoryId)}
@@ -220,7 +220,7 @@ export function ExpenseHistory() {
           ))}
         </div>
         {!selection && trip.expenses.length > 0 && (
-          <button type="button" className="pill settle-pick" onClick={() => setSelection(new Set())}>
+          <button type="button" className="chip sm" onClick={() => setSelection(new Set())}>
             정산
           </button>
         )}

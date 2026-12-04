@@ -4,8 +4,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { errorText } from '../common/api';
-import { Icon } from '../common/Icon';
-import { useToast } from '../common/overlay';
+import { SheetHead, useToast } from '../common/overlay';
+import { ExitLink } from '../trip/ExitLink';
 import { useTrip } from '../trip/TripContext';
 
 export function NameGate({ close }: { close?: () => void }) {
@@ -30,7 +30,14 @@ export function NameGate({ close }: { close?: () => void }) {
 
   return (
     <>
-      <h2>누구로 참여할까요?</h2>
+      {close ? (
+        <SheetHead title="누구로 참여할까요?" onClose={close} />
+      ) : (
+        <>
+          <ExitLink />
+          <h2>누구로 참여할까요?</h2>
+        </>
+      )}
       <p className="sheet-desc">
         <b>{trip.title}</b> 여행방이에요. 내 이름을 고르거나 새로 입력해 주세요.
       </p>
@@ -43,9 +50,6 @@ export function NameGate({ close }: { close?: () => void }) {
       </div>
       <form className="inline-form" onSubmit={submit}>
         <label className="field field-grow">
-          <span className="field-ic">
-            <Icon name="user" />
-          </span>
           <input name="name" placeholder="새 이름으로 참여" maxLength={12} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <button className="btn primary">참여</button>

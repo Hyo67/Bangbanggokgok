@@ -11,7 +11,7 @@ export function SubHeader({ title }: { title: string }) {
   return (
     <header className="rec-head">
       <div className="top-bar">
-        <Link className="round" href={path()} aria-label="지출 기록으로 돌아가기">
+        <Link className="icon-btn" href={path()} aria-label="지출 기록으로 돌아가기">
           <Icon name="back" size={20} />
         </Link>
       </div>

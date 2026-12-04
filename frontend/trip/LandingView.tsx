@@ -1,146 +1,115 @@
 'use client';
 
-// 첫 화면 — 여행방 만들기 (공유 링크 없이 접속했을 때)
+// 랜딩페이지 — 인사말, 최근 여행방, 여행방 만들기(+)와 여행방 목록 버튼
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type FormEvent } from 'react';
-import { CURRENCIES, type Trip } from '@/shared/domain';
+import { useEffect, useState } from 'react';
 import { api, errorText } from '../common/api';
-import { addDays, rateLabel, today } from '../common/format';
-import { Bird, Icon } from '../common/Icon';
-import { useToast } from '../common/overlay';
-import { useLiveRate } from '../currency/useLiveRate';
-import { markJustCreated, recentTrips, saveMe, type RecentTrip } from '../user/userService';
+import { Icon } from '../common/Icon';
+import { SheetProvider, useSheet, useToast } from '../common/overlay';
+import { recentTrips, type RecentTrip } from '../user/userService';
+import { CreateTripSheet, useEnterTrip, type Created } from './CreateTripSheet';
 
-interface Created {
-  trip: Trip;
-  memberId?: string;
-  rateError?: string | null;
+const STEPS = [
+  ['PLAN', 'Start a trip room'],
+  ['SHARE', 'Invite friends by link'],
+  ['SPLIT', 'Settle up, down to the won'],
+];
+const SHOWN = 3;
+
+function greeting(now: Date) {
+  const h = now.getHours();
+  return h < 5 ? 'Good night!' : h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!';
 }
 
-export function LandingView() {
+function startLabel(t: RecentTrip) {
+  if (!t.startDate) return 'TRIP';
+  const [y, m, d] = t.startDate.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+}
+
+export function LandingView({ openRecent = false }: { openRecent?: boolean }) {
   const router = useRouter();
+  // 시각과 최근 여행방은 브라우저에서만 알 수 있어, 읽기 전에는 화면을 비워 둔다.
+  const [state, setState] = useState<{ now: Date; trips: RecentTrip[] } | null>(null);
+
+  useEffect(() => {
+    const trips = recentTrips();
+    if (openRecent && trips.length) router.replace(`/t/${trips[0].tripId}`);
+    else setState({ now: new Date(), trips });
+  }, [openRecent, router]);
+
+  if (!state) return <main className="landing" />;
+  return (
+    <SheetProvider>
+      <Landing {...state} />
+    </SheetProvider>
+  );
+}
+
+function Landing({ now, trips }: { now: Date; trips: RecentTrip[] }) {
+  const sheet = useSheet();
   const toast = useToast();
+  const enter = useEnterTrip();
   const [busy, setBusy] = useState(false);
-  const [recent, setRecent] = useState<RecentTrip[]>([]);
-  const [form, setForm] = useState(() => ({
-    title: '',
-    currencyCode: CURRENCIES[0].currencyCode,
-    startDate: today(),
-    endDate: addDays(today(), 4),
-    myName: '',
-  }));
 
-  const live = useLiveRate(form.currencyCode);
-
-  useEffect(() => setRecent(recentTrips()), []);
-
-  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
-
-  function enter(data: Created) {
-    if (data.memberId) {
-      saveMe(data.trip.tripId, data.memberId);
-      markJustCreated(data.trip.tripId);
-    }
-    router.push(data.trip.inviteLink);
-    if (data.rateError) toast(data.rateError);
-  }
-
-  async function create(e: FormEvent) {
-    e.preventDefault();
+  async function demo() {
     setBusy(true);
     try {
-      enter((await api<Created>('POST', '/api/trips', form))!);
+      enter((await api<Created>('POST', '/api/trips/demo'))!);
     } catch (err) {
       setBusy(false);
       toast(errorText(err));
     }
   }
 
-  async function demo() {
-    try {
-      enter((await api<Created>('POST', '/api/trips/demo'))!);
-    } catch (err) {
-      toast(errorText(err));
-    }
-  }
-
   return (
-    <main className="landing">
-      <div className="hero">
-        <h1 className="brand">방방곡곡</h1>
-        <p className="tagline">
-          친구들과 함께 쓰는 여행 가계부.
-          <br />
-          가입 없이 링크 하나로 기록하고 정산해요.
-        </p>
-      </div>
-      <form className="card rec-form" noValidate onSubmit={create}>
-        {/* 까치가 카드 윗변에 올라서 있다. */}
-        <Bird />
-        <label className="field">
-          <span className="field-ic">
-            <Icon name="pencil" />
-          </span>
-          <input name="title" placeholder="여행 이름 (예: 방콕 여행)" maxLength={20} autoComplete="off" value={form.title} onChange={set('title')} />
-        </label>
-        <label className="field">
-          <span className="field-ic">
-            <Icon name="pin" />
-          </span>
-          <select name="currencyCode" aria-label="여행 국가" value={form.currencyCode} onChange={set('currencyCode')}>
-            {CURRENCIES.map((c) => (
-              <option key={c.currencyCode} value={c.currencyCode}>
-                {c.nationName} · {c.currencyCode}
-              </option>
-            ))}
-          </select>
-          <Icon name="down" size={18} />
-        </label>
-        <div className="field-row">
-          <label className="field field-grow">
-            <input type="date" name="startDate" aria-label="시작일" value={form.startDate} onChange={set('startDate')} />
-          </label>
-          <label className="field field-grow">
-            <input type="date" name="endDate" aria-label="종료일" value={form.endDate} onChange={set('endDate')} />
-          </label>
-        </div>
-        <label className="field">
-          <span className="field-ic">
-            <Icon name="user" />
-          </span>
-          <input name="myName" placeholder="내 이름" maxLength={12} autoComplete="off" value={form.myName} onChange={set('myName')} />
-        </label>
-        <p className="hint">
-          {live.status === 'ok' ? (
-            <>
-              <b>지금 {rateLabel(form.currencyCode, live.rate)}</b> · 만드는 순간의 환율로 여행 내내 고정돼요.
-            </>
-          ) : live.status === 'loading' ? (
-            '실시간 환율을 불러오는 중이에요…'
-          ) : (
-            '실시간 환율을 불러오지 못했어요. 만든 뒤에 다시 시도할 수 있어요.'
-          )}
-        </p>
-        <button className="btn primary block" disabled={busy}>
-          여행방 만들기
-        </button>
-        <button type="button" className="btn ghost block" onClick={demo}>
-          샘플 여행방 둘러보기
-        </button>
-      </form>
-      {recent.length > 0 && (
-        <section className="recent">
-          <h2>최근에 연 여행방</h2>
-          {recent.map((t) => (
-            <Link key={t.tripId} className="card" href={`/t/${t.tripId}`}>
-              <span>{t.title}</span>
-              <Icon name="back" size={18} />
-            </Link>
+    <main className="landing" lang="en">
+      <div className="landing-body">
+        <div className="sun" aria-hidden="true" />
+        <h1>
+          {[greeting(now), ...(trips.length ? ['Are you planning', 'your next trip?'] : ['Where are we', 'going next?'])].map((line) => (
+            <span key={line}>{line}</span>
           ))}
-        </section>
-      )}
+        </h1>
+        <ul className="agenda">
+          {trips.length
+            ? trips.slice(0, SHOWN).map((t) => (
+                <li key={t.tripId}>
+                  <Link href={`/t/${t.tripId}`}>
+                    <b>{startLabel(t)}</b>
+                    <span>{t.title}</span>
+                  </Link>
+                </li>
+              ))
+            : STEPS.map(([label, text]) => (
+                <li key={label}>
+                  <b>{label}</b>
+                  <span>{text}</span>
+                </li>
+              ))}
+        </ul>
+        {!trips.length && (
+          <button type="button" className="text-link" disabled={busy} onClick={demo}>
+            See a sample trip
+          </button>
+        )}
+      </div>
+      <nav className="fabs" aria-label="Trips">
+        <Link className="fab" href="/trips" aria-label="All trips" title="All trips">
+          <Icon name="menu" />
+        </Link>
+        <button
+          type="button"
+          className="fab solid"
+          aria-label="New trip"
+          title="New trip"
+          onClick={() => sheet.open((close) => <CreateTripSheet close={close} />)}
+        >
+          <Icon name="plus" />
+        </button>
+      </nav>
     </main>
   );
 }

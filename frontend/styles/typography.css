@@ -1,0 +1,24 @@
+/* 폰트 시스템 — 설명은 typography.md. 화면 CSS는 여기 있는 토큰만 쓰고 크기·굵기·행간을 직접 적지 않는다. */
+
+:root {
+  /* 영문·숫자는 SUIT(라틴 문자만 담은 파일), 한글은 Pretendard */
+  --font: var(--font-latin), 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+  --display: 700 20px/32px var(--font);
+  --header1: 600 18px/26px var(--font);
+  --header2: 500 18px/26px var(--font);
+  --subtitle1: 600 16px/24px var(--font);
+  --subtitle2: 400 16px/24px var(--font);
+  --body1: 600 14px/20px var(--font);
+  --body2: 400 14px/20px var(--font);
+  --caption1: 600 12px/18px var(--font);
+  --caption2: 400 12px/18px var(--font);
+  --caption3: 600 11px/16px var(--font);
+
+  /* 랜딩페이지 첫 문장에만 쓴다. */
+  --hero: 700 28px/36px var(--font);
+}
+
+@media (min-width: 720px) {
+  :root { --hero: 700 40px/50px var(--font); }
+}

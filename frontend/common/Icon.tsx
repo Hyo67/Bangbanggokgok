@@ -1,4 +1,4 @@
-// 선 아이콘 모음과 마스코트 까치
+// 선 아이콘 모음
 
 import { defaultTypeOf, type DefaultCategoryType, type TripCategory } from '@/shared/domain';
 
@@ -6,14 +6,14 @@ const PATHS = {
   food: <path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21v-8c-2 0-3-1.2-3-3.5C14 6 15.2 3.8 17 3z" />,
   transport: (
     <>
-      <rect x="5" y="3.5" width="14" height="13.5" rx="3" />
+      <rect x="5" y="3.5" width="14" height="13.5" />
       <path d="M5 11h14M8 17v2.5M16 17v2.5" />
       <path d="M8.5 14h.01M15.5 14h.01" strokeWidth="2.6" />
     </>
   ),
   accommodation: (
     <>
-      <path d="M3 6v13M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6" />
+      <path d="M3 6v13M3 16h18v3M21 16v-6H11v6" />
       <circle cx="7" cy="11.5" r="1.8" />
     </>
   ),
@@ -26,25 +26,25 @@ const PATHS = {
   etc: <path d="M6 12h.01M12 12h.01M18 12h.01" strokeWidth="3" />,
   pencil: (
     <>
-      <path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z" />
+      <path d="M4 20l1-4L17 4l3 3L8 19z" />
       <path d="M14.5 6.5l3 3" />
     </>
   ),
   calendar: (
     <>
-      <rect x="4" y="5" width="16" height="15" rx="3" />
+      <rect x="4" y="5" width="16" height="15" />
       <path d="M4 10h16M8.5 3v4M15.5 3v4" />
     </>
   ),
   user: (
     <>
       <circle cx="12" cy="8" r="3.5" />
-      <path d="M5 20a7 7 0 0 1 14 0" />
+      <path d="M5 20v-4.5h14V20" />
     </>
   ),
   note: (
     <>
-      <path d="M6.5 3.5h8L19 8v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z" />
+      <path d="M5 3.5h9.5L19 8v12.5H5z" />
       <path d="M9 12h6M9 16h4" />
     </>
   ),
@@ -79,6 +79,9 @@ const PATHS = {
       <path d="M20 4v5h-5" />
     </>
   ),
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  exit: <path d="M14 4H5v16h9M10 12h10M16.5 8.5L20 12l-3.5 3.5" />,
+  next: <path d="M9 5l7 7-7 7" />,
   back: <path d="M15 5l-7 7 7 7" />,
   down: <path d="M6 9l6 6 6-6" />,
   up: <path d="M6 15l6-6 6 6" />,
@@ -87,7 +90,7 @@ const PATHS = {
   plus: <path d="M12 5v14M5 12h14" />,
   tag: (
     <>
-      <path d="M3.5 12.2V4.8a1.3 1.3 0 0 1 1.3-1.3h7.4l8.3 8.3a1.3 1.3 0 0 1 0 1.8l-7.4 7.4a1.3 1.3 0 0 1-1.8 0z" />
+      <path d="M3.5 12.5v-9h9l8.5 8.5-9 9z" />
       <path d="M8 8h.01" strokeWidth="2.6" />
     </>
   ),
@@ -104,18 +107,15 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeWidth="1.5"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
       aria-hidden="true"
     >
       {PATHS[name]}
     </svg>
   );
 }
-
-// 마스코트 까치 (public/bird.svg)
-export const Bird = () => <img className="bird" src="/bird.svg" alt="" />;
 
 const DEFAULT_ICONS: Record<DefaultCategoryType, IconName> = {
   FOOD: 'food',

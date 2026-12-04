@@ -123,9 +123,6 @@ export function SettleCreateSheet({ expenseIds, close }: { expenseIds: string[];
       </div>
       <h3>받을 사람</h3>
       <label className="field">
-        <span className="field-ic">
-          <Icon name="user" />
-        </span>
         <select name="requester" value={requesterId} onChange={(e) => setRequesterId(e.target.value)}>
           {trip.members.map((m) => (
             <option key={m.memberId} value={m.memberId}>

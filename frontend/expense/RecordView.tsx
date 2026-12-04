@@ -10,6 +10,7 @@ import { errorText } from '../common/api';
 import { fmtDate, today } from '../common/format';
 import { Icon } from '../common/Icon';
 import { useSheet, useToast } from '../common/overlay';
+import { ExitLink } from '../trip/ExitLink';
 import { copyShareLink } from '../trip/share';
 import { useTrip } from '../trip/TripContext';
 import { TripInfoSheet } from '../trip/TripInfoSheet';
@@ -76,13 +77,11 @@ export function RecordView() {
     <>
       <header className="rec-head">
         <div className="top-bar">
-          <Link className="round" href="/" aria-label="여행방 만들기로 돌아가기" title="여행방 만들기">
-            <Icon name="back" size={20} />
-          </Link>
-          <Link className="round" href={path('settle')} aria-label="정산 요청 보기" title="정산 요청">
+          <ExitLink />
+          <Link className="icon-btn" href={path('settle')} aria-label="정산 요청 보기" title="정산 요청">
             <Icon name="receipt" size={20} />
           </Link>
-          <button type="button" className="round" onClick={() => copyShareLink(trip, toast)} aria-label="초대 링크 복사" title="초대 링크 복사">
+          <button type="button" className="icon-btn" onClick={() => copyShareLink(trip, toast)} aria-label="초대 링크 복사" title="초대 링크 복사">
             <Icon name="link" size={20} />
           </button>
         </div>
