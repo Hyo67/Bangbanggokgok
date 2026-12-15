@@ -101,18 +101,38 @@ User 모듈은 회원가입이 없으므로 서버에 계정을 두지 않고 �
 
 ## 회귀 테스트와 커버리지
 
-테스트 환경은 Node.js 24와 npm ci를 기준으로 한다. npm test로 전체 테스트를 실행하고
-npm run test:coverage로 V8 커버리지를 측정한다. 결과는 coverage/index.html에서 확인한다.
+Node.js 24에서 아래 순서로 실행한다. npm test는 브라우저를 제외한 Vitest 테스트를 실행한다.
 
-- tests/domain.test.ts — 원화 환산, 나머지 배분, 환율 파싱과 캐시를 검증한다.
-- tests/trip.test.ts — 여행방, 멤버, 지출, 정산의 상태 변경과 실패 시 데이터 보존을 검증한다.
-- tests/api.test.ts — Next.js Route Handler를 직접 호출해 요청부터 DB 반영, 응답까지 검증한다.
+```bash
+npm ci
+npm run typecheck
+npm run test:coverage
+npm run build
+npx playwright install --with-deps --only-shell chromium
+npm run test:e2e
+node scripts/requirements.mjs
+```
 
-Vitest는 DATABASE_URL을 비우고 메모리 PGlite에 db/schema.sql을 적용한다.
-환율 조회에는 고정 응답을 사용한다. 브라우저 UI, 실제 외부 API와 운영 Supabase 연결은 검증 범위에서 제외한다.
+| 유형 | 도구 | 검증 범위 |
+|---|---|---|
+| 단위 | Vitest | 원화 환산, 반올림, 분담액, 환율 파싱·캐시 |
+| 서비스 통합 | Vitest, PGlite | 여행방, 멤버, 카테고리, 지출, 정산 상태와 DB 저장값 |
+| API | Vitest | Route Handler 요청·응답, HTTP 오류와 저장값 |
+| 컴포넌트 | React Testing Library, jsdom | 통화 표시, 필터, 비중, 정산 배지와 요청 전 확인 |
+| E2E | Playwright Chromium | 공유 링크, 참여·재방문, 여행방 정보, 지출 추가 및 새로고침 |
 
-GitHub Actions의 Regression은 push, main 대상 PR, 수동 실행에서 타입 검사, 테스트, 커버리지 검사,
-Next.js 빌드를 수행한다. backend, shared, app/api 아래의 모든 .ts 파일을 집계하며
-줄·구문·함수 각각 80%, 분기 70% 미만이면 실패한다. 실행 요약에 지표를 표시하고
-regression-coverage 아티팩트에 HTML, LCOV, JSON 결과를 14일간 보관한다.
-Vercel 배포는 이 워크플로와 독립적으로 실행된다.
+Vitest와 Playwright는 메모리 PGlite에 실제 스키마를 적용한다. E2E는 3417번 포트에
+별도 Next.js 서버를 띄우고 샘플 여행방으로 시작한다. 외부 환율은 모의 응답을 사용한다.
+실제 네이버 서비스와 운영 Supabase 연동은 범위에서 제외한다.
+
+GitHub Actions의 Regression은 push와 main 대상 PR에서 실행한다. V8은 backend, shared,
+app/api 아래 모든 .ts 파일을 집계한다. 줄 95%, 구문·함수 90%, 분기 85% 미만이면 실패한다.
+프론트엔드와 브라우저 실행 코드는 이 비율에 포함하지 않는다.
+
+과제 2의 6절에 정의한 FR 36개를 테스트 제목에 연결한다. 각 ID에 하나 이상의 테스트가 있고
+연결된 테스트가 전부 통과해야 집계한다. 미연결 또는 미통과 항목이 있으면 검사가 실패한다.
+이 지표는 요구사항별 테스트 연결 및 통과율이며 세부 조건의 완전성을 평가하려면 검증 내용을 별도로 검토한다.
+요구사항이 바뀌면 scripts/requirements.mjs의 목록과 테스트 제목을 함께 갱신한다.
+
+결과는 coverage/index.html과 coverage/requirements.md에서 확인한다. CI는 실행 요약과
+regression-coverage 아티팩트(14일)를 제공한다. Vercel은 CI와 독립적으로 배포한다.

@@ -37,6 +37,7 @@ export function RecordView() {
 
   // 지출한 사람의 기본값은 나. 고른 멤버가 없어지면 다시 나로 돌린다.
   useEffect(() => {
+    if (!me) return; // 참여자 식별 전에 첫 멤버로 고정되는 것을 방지한다.
     if (!trip.members.some((m) => m.memberId === draft.memberId)) {
       setDraft((d) => ({ ...d, memberId: me ?? trip.members[0]?.memberId ?? '' }));
     }

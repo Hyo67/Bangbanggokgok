@@ -34,10 +34,17 @@ jobs:
             console.log(`|${key}|${covered}/${count}|${pct}%|`);
           }
           NODE
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
+      - name: Requirements coverage
+        if: always() && hashFiles('test-results/browser.json') != '' && hashFiles('coverage/vitest.json') != ''
+        run: node scripts/requirements.mjs
       - uses: actions/upload-artifact@v7
         if: always() && hashFiles('coverage/coverage-summary.json') != ''
         with:
           name: regression-coverage
-          path: coverage/
+          path: |
+            coverage/
+            test-results/browser.json
           retention-days: 14
-      - run: npm run build
