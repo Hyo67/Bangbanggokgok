@@ -98,3 +98,21 @@ User 모듈은 회원가입이 없으므로 서버에 계정을 두지 않고 �
 | POST | `/api/trips/:tripId/settlements` | Settlement.requestSettlement |
 | DELETE | `/api/trips/:tripId/settlements/:settlementId` | Settlement.cancelSettlement (CANCELLED로 남김) |
 | PATCH | `/api/trips/:tripId/settlements/:settlementId/targets/:targetId` | SettlementTarget.updateStatus |
+
+## 회귀 테스트와 커버리지
+
+테스트 환경은 Node.js 24와 npm ci를 기준으로 한다. npm test로 전체 테스트를 실행하고
+npm run test:coverage로 V8 커버리지를 측정한다. 결과는 coverage/index.html에서 확인한다.
+
+- tests/domain.test.ts — 원화 환산, 나머지 배분, 환율 파싱과 캐시를 검증한다.
+- tests/trip.test.ts — 여행방, 멤버, 지출, 정산의 상태 변경과 실패 시 데이터 보존을 검증한다.
+- tests/api.test.ts — Next.js Route Handler를 직접 호출해 요청부터 DB 반영, 응답까지 검증한다.
+
+Vitest는 DATABASE_URL을 비우고 메모리 PGlite에 db/schema.sql을 적용한다.
+환율 조회에는 고정 응답을 사용한다. 브라우저 UI, 실제 외부 API와 운영 Supabase 연결은 검증 범위에서 제외한다.
+
+GitHub Actions의 Regression은 push, main 대상 PR, 수동 실행에서 타입 검사, 테스트, 커버리지 검사,
+Next.js 빌드를 수행한다. backend, shared, app/api 아래의 모든 .ts 파일을 집계하며
+줄·구문·함수 각각 80%, 분기 70% 미만이면 실패한다. 실행 요약에 지표를 표시하고
+regression-coverage 아티팩트에 HTML, LCOV, JSON 결과를 14일간 보관한다.
+Vercel 배포는 이 워크플로와 독립적으로 실행된다.

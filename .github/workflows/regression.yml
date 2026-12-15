@@ -1,0 +1,43 @@
+name: Regression
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - name: Coverage summary
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          node <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          const { total } = require('./coverage/coverage-summary.json');
+          console.log('### Coverage (backend, shared, app/api)\n|Metric|Covered|Percent|\n|---|---:|---:|');
+          for (const key of ['lines', 'statements', 'functions', 'branches']) {
+            const { covered, total: count, pct } = total[key];
+            console.log(`|${key}|${covered}/${count}|${pct}%|`);
+          }
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        with:
+          name: regression-coverage
+          path: coverage/
+          retention-days: 14
+      - run: npm run build
