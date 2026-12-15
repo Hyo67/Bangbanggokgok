@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { Trip } from '../shared/domain';
+import type { Trip } from '@/shared/domain';
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/rates/THB', route => route.fulfill({ json: {

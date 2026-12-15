@@ -40,20 +40,21 @@ npm run dev            # http://localhost:3000
 - **고정 환율:** 여행방을 만드는 순간 한 번 조회해 `trips.fixed_exchange_rate`에 고정한다(FR-3.1). 지출의 원화 환산과 정산은 모두 이 값으로 계산한다. 조회에 실패하면 환율 없이 만들어지고, 지출 기록 화면의 **다시 시도**로 한 번 더 조회할 수 있다.
 - **실시간 환율:** `GET /api/rates/:currencyCode`로 보여 주기만 한다. 서버가 1분 동안 캐시한다. 여행방 만들기 화면에는 고정될 환율을, 여행방 정보 시트에는 고정 환율과 지금 환율을 함께 보여 준다.
 - **정밀도:** 1원 미만 통화(IDR 등)를 위해 100단위로 조회한 뒤 100으로 나눈다.
-- **주의:** 공식 API가 아니라서 응답 형식이 바뀌거나 막힐 수 있다. 그럴 때는 `backend/currency/exchangeRateService.ts`의 `queryNaver`만 고치면 된다.
+- **주의:** 공식 API가 아니라서 응답 형식이 바뀌거나 막힐 수 있다. 그럴 때는 `src/backend/currency/exchangeRateService.ts`의 `queryNaver`만 고치면 된다.
 
 ## 구조 (모듈뷰 → 폴더)
 
 ```
-app/                         Next.js 라우팅 진입점 (화면 페이지 + /api Route Handlers)
-frontend/                    화면 (React)
+src/app/                     Next.js 라우팅 진입점 (화면 페이지 + /api Route Handlers)
+src/frontend/                화면 (React)
+  currency/                  실시간 환율 조회 훅
   user/                      User    — 이 브라우저의 참여자 식별, 최근 여행방 (UserService)
   trip/                      Trip    — 여행방 만들기, 화면 틀, 상태·동기화, 초대 링크, 멤버·카테고리 편집
   expense/                   Expense — 지출 기록, 지출 내역, 지출 수정
   settlement/                Settlement — 정산 요청 만들기·목록
   common/                    아이콘, 시트·토스트, 포맷, API 호출
   styles/                    globals.css, typography.css(폰트 토큰), typography.md(폰트 시스템 가이드)
-backend/                     서버 로직 (Route Handlers가 호출)
+src/backend/                 서버 로직 (Route Handlers가 호출)
   trip/tripService.ts        TripService    — createTrip, addMember, removeMember, addCategory
   trip/memberService.ts      MemberService  — updateName, leaveTrip
   trip/categoryService.ts    TripCategory   — 기본 카테고리 생성, deleteCategory
@@ -63,7 +64,11 @@ backend/                     서버 로직 (Route Handlers가 호출)
   currency/exchangeRateService.ts  ExchangeRateService — fetchRate(nationName): Currency
   common/                    DB 연결, 입력 검증, 오류 응답
 db/schema.sql                Supabase(PostgreSQL) 스키마
-shared/domain.ts             클래스 다이어그램의 도메인 타입·enum, convertToKRW·calculateTotal·splitAmount
+src/shared/domain.ts         클래스 다이어그램의 도메인 타입·enum, convertToKRW·calculateTotal·splitAmount
+tests/                       unit, integration, api, component, e2e 테스트
+public/                      정적 리소스
+scripts/                     기능 요구사항별 테스트 결과 집계
+.github/workflows/           GitHub Actions 회귀 테스트 자동화
 ```
 
 User 모듈은 회원가입이 없으므로 서버에 계정을 두지 않고 브라우저(localStorage)에 "이 여행방에서 나는 누구인지"만 기억한다.
@@ -125,8 +130,8 @@ Vitest와 Playwright는 메모리 PGlite에 실제 스키마를 적용한다. E2
 별도 Next.js 서버를 띄우고 샘플 여행방으로 시작한다. 외부 환율은 모의 응답을 사용한다.
 실제 네이버 서비스와 운영 Supabase 연동은 범위에서 제외한다.
 
-GitHub Actions의 Regression은 push와 main 대상 PR에서 실행한다. V8은 backend, shared,
-app/api 아래 모든 .ts 파일을 집계한다. 줄 95%, 구문·함수 90%, 분기 85% 미만이면 실패한다.
+GitHub Actions의 Regression은 push와 main 대상 PR에서 실행한다. V8은 src/backend, src/shared,
+src/app/api 아래 모든 .ts 파일을 집계한다. 줄 95%, 구문·함수 90%, 분기 85% 미만이면 실패한다.
 프론트엔드와 브라우저 실행 코드는 이 비율에 포함하지 않는다.
 
 과제 2의 6절에 정의한 FR 36개를 테스트 제목에 연결한다. 각 ID에 하나 이상의 테스트가 있고

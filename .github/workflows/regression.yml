@@ -28,7 +28,7 @@ jobs:
         run: |
           node <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           const { total } = require('./coverage/coverage-summary.json');
-          console.log('### Coverage (backend, shared, app/api)\n|Metric|Covered|Percent|\n|---|---:|---:|');
+          console.log('### Coverage (src/backend, src/shared, src/app/api)\n|Metric|Covered|Percent|\n|---|---:|---:|');
           for (const key of ['lines', 'statements', 'functions', 'branches']) {
             const { covered, total: count, pct } = total[key];
             console.log(`|${key}|${covered}/${count}|${pct}%|`);

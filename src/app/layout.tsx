@@ -5,7 +5,7 @@ import { ToastProvider } from '@/frontend/common/overlay';
 import '@/frontend/styles/typography.css';
 import '@/frontend/styles/globals.css';
 
-// 영문·숫자용 SUIT. 한글 글리프가 없어 한글은 다음 서체인 Pretendard로 넘어간다 (frontend/styles/typography.md).
+// 영문·숫자용 SUIT. 한글 글리프가 없어 한글은 다음 서체인 Pretendard로 넘어간다 (src/frontend/styles/typography.md).
 const latin = localFont({
   src: './fonts/BBGGLatin-Variable.woff2',
   weight: '100 900',

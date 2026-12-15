@@ -219,7 +219,7 @@ erDiagram
 
 ### DefaultCategoryType (enum)
 
-- ➖ DB 타입이나 컬럼이 없다. 코드(`shared/domain.ts`)의 `DEFAULT_CATEGORY_TYPES`에 정의되어 있다.
+- ➖ DB 타입이나 컬럼이 없다. 코드(`src/shared/domain.ts`)의 `DEFAULT_CATEGORY_TYPES`에 정의되어 있다.
 - 여행방을 만들 때 FOOD→식비, TRANSPORT→교통, ACCOMMODATION→숙박, SHOPPING→쇼핑, ETC→기타 5개 행을 `is_default = true`로 넣는다.
 - 행이 어떤 기본 타입인지는 이름으로 판별한다. 기본 카테고리는 이름 변경이나 삭제가 불가능하다.
 
@@ -266,10 +266,10 @@ erDiagram
 
 | 다이어그램 | 실제 | |
 | --- | --- | --- |
-| Currency 클래스 (currencyCode, nationName, currencyRate) | **DB 테이블 없음** | ➖ 지원 통화 15개는 코드 상수 `CURRENCIES`(`shared/domain.ts`)에 있다. currencyRate는 네이버 환율 검색으로 실시간 조회한다 |
+| Currency 클래스 (currencyCode, nationName, currencyRate) | **DB 테이블 없음** | ➖ 지원 통화 15개는 코드 상수 `CURRENCIES`(`src/shared/domain.ts`)에 있다. currencyRate는 네이버 환율 검색으로 실시간 조회한다 |
 | Trip 0..* — 1 Currency | `trips.currency_code` | ➖ 외래 키도 CHECK도 없다. 서버가 `CURRENCIES`에 있는 코드인지 검사한다 |
 | currencyRate | `trips.fixed_exchange_rate`, `expenses.exchange_rate` | 🔁 통화별 최신 환율을 저장하지 않는다. 여행방마다 생성 시점 환율을 고정하고(FR-3.1), 사용자가 고른 지출만 기록 시점 실시간 환율을 따로 저장한다 |
-| ExchangeRateService.fetchRate(nationName) | `backend/currency/exchangeRateService.ts` (네이버 환율 검색, 1분 캐시) | ✅ |
+| ExchangeRateService.fetchRate(nationName) | `src/backend/currency/exchangeRateService.ts` (네이버 환율 검색, 1분 캐시) | ✅ |
 
 ### 다중성(multiplicity)
 

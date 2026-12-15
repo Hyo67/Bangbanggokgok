@@ -4,8 +4,8 @@
 
 | 글자 | 서체 | 불러오는 곳 |
 | --- | --- | --- |
-| 영문·숫자·문장부호 | SUIT | `app/fonts/BBGGLatin-Variable.woff2` (SUIT에서 라틴 문자만 남긴 파일, `app/layout.tsx`) |
-| 한글 | Pretendard | jsDelivr dynamic subset (`app/layout.tsx`) |
+| 영문·숫자·문장부호 | SUIT | `src/app/fonts/BBGGLatin-Variable.woff2` (SUIT에서 라틴 문자만 남긴 파일, `src/app/layout.tsx`) |
+| 한글 | Pretendard | jsDelivr dynamic subset (`src/app/layout.tsx`) |
 
 한 문장 안에서도 글자별로 나뉜다. SUIT 파일에 한글이 없어 한글은 자동으로 Pretendard가 된다.
 파일 이름이 SUIT가 아닌 것은 SUIT 라이선스(OFL)가 수정본에 원래 이름을 쓰지 못하게 하기 때문이다.
