@@ -1,6 +1,6 @@
 'use client';
 
-// 카테고리 편집 — Trip.addCategory, TripCategory.deleteCategory
+// 카테고리 편집 — Trip.addCategory, ExpenseCategory.deleteCategory
 // 기본 카테고리 5개는 지울 수 없고, 지운 카테고리의 지출은 '기타'로 옮겨진다.
 
 import { useState, type FormEvent } from 'react';

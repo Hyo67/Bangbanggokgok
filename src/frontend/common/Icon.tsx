@@ -1,6 +1,6 @@
 // 선 아이콘 모음
 
-import { defaultTypeOf, type DefaultCategoryType, type TripCategory } from '@/shared/domain';
+import { defaultTypeOf, type DefaultCategoryType, type ExpenseCategory } from '@/shared/domain';
 
 const PATHS = {
   food: <path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21v-8c-2 0-3-1.2-3-3.5C14 6 15.2 3.8 17 3z" />,
@@ -127,7 +127,7 @@ const DEFAULT_ICONS: Record<DefaultCategoryType, IconName> = {
 };
 
 // 카테고리 아이콘. 사용자가 만든 카테고리는 태그 아이콘을 쓴다.
-export function categoryLook(c: TripCategory | undefined): { icon: IconName } {
+export function categoryLook(c: ExpenseCategory | undefined): { icon: IconName } {
   const type = c && defaultTypeOf(c);
   return { icon: type ? DEFAULT_ICONS[type] : 'tag' };
 }

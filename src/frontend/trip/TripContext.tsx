@@ -3,7 +3,7 @@
 // 여행방 상태: 서버에서 받은 여행방, 이 브라우저의 참여자, 변경 요청, 4초 간격 동기화
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Trip, TripCategory } from '@/shared/domain';
+import type { Trip, ExpenseCategory } from '@/shared/domain';
 import { api } from '../common/api';
 import { forgetMe, loadMe, rememberTrip, saveMe } from '../user/userService';
 
@@ -16,7 +16,7 @@ interface TripState {
   mutate<T = object>(method: string, sub: string, body?: unknown): Promise<T & { trip: Trip }>;
   path(view?: Exclude<View, 'record'>): string;
   memberName(memberId: string): string;
-  categoryOf(categoryId: string): TripCategory | undefined;
+  categoryOf(categoryId: string): ExpenseCategory | undefined;
   // 정산할 내역을 고르는 중이면 Set<expenseId>
   selection: Set<string> | null;
   setSelection(next: Set<string> | null): void;

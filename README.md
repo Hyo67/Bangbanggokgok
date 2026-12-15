@@ -57,7 +57,7 @@ src/frontend/                화면 (React)
 src/backend/                 서버 로직 (Route Handlers가 호출)
   trip/tripService.ts        TripService    — createTrip, addMember, removeMember, addCategory
   trip/memberService.ts      MemberService  — updateName, leaveTrip
-  trip/categoryService.ts    TripCategory   — 기본 카테고리 생성, deleteCategory
+  trip/categoryService.ts    ExpenseCategory   — 기본 카테고리 생성, deleteCategory
   trip/tripRepository.ts     여행방 조회·잠금 (다른 모듈 서비스가 공통으로 사용)
   expense/expenseService.ts  ExpenseService — createExpense(Trip.addExpense), updateExpense, deleteExpense, 순서 변경
   settlement/settlementService.ts  SettlementService — requestSettlement, cancelSettlement, SettlementTarget.updateStatus
@@ -96,7 +96,7 @@ User 모듈은 회원가입이 없으므로 서버에 계정을 두지 않고 �
 | POST | `/api/trips/:tripId/members` | Trip.addMember |
 | PATCH · DELETE | `/api/trips/:tripId/members/:memberId` | Member.updateName · Member.leaveTrip |
 | POST | `/api/trips/:tripId/categories` | Trip.addCategory |
-| DELETE | `/api/trips/:tripId/categories/:categoryId` | TripCategory.deleteCategory |
+| DELETE | `/api/trips/:tripId/categories/:categoryId` | ExpenseCategory.deleteCategory |
 | POST | `/api/trips/:tripId/expenses` | Expense.createExpense |
 | PATCH · DELETE | `/api/trips/:tripId/expenses/:expenseId` | Expense.updateExpense · deleteExpense |
 | PUT | `/api/trips/:tripId/expenses/order` | 지출 순서 변경 |

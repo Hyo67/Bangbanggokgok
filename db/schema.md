@@ -59,7 +59,7 @@ erDiagram
 - 제약: `members_pkey (member_id)`, `members_trip_id_fkey`, `members_trip_id_name_key UNIQUE (trip_id, name)`, `members_name_check`
 - 인덱스: `members_pkey`, `members_trip_id_name_key (trip_id, name)`. 뒤의 인덱스가 `trip_id` 조회도 맡는다.
 
-### trip_categories — 여행방 카테고리 (TripCategory)
+### trip_categories — 여행방 카테고리 (ExpenseCategory)
 
 | 컬럼 | 타입 | NULL | 기본값 | 설명 |
 | --- | --- | --- | --- | --- |
@@ -208,7 +208,7 @@ erDiagram
 | — | `created_at` | ➕ 참여 순서 정렬용 |
 | updateName / leaveTrip | 서비스 코드 | ✅ |
 
-### TripCategory ↔ `trip_categories`
+### ExpenseCategory ↔ `trip_categories`
 
 | 다이어그램 | DB | |
 | --- | --- | --- |
@@ -276,9 +276,9 @@ erDiagram
 | 관계 | 다이어그램 | DB가 보장하는 것 | 나머지는 |
 | --- | --- | --- | --- |
 | Trip — Member | 1 : 1..* | 멤버는 반드시 한 여행방에 속함 (FK NOT NULL) | "최소 1명"은 코드가 보장: 생성 시 같은 트랜잭션에서 첫 멤버 추가, 마지막 멤버는 나가기 불가 |
-| Trip — TripCategory | 1 : 5..* | FK NOT NULL | "최소 5개"는 코드가 보장: 생성 시 기본 5개 추가, 기본 카테고리 삭제 불가 |
+| Trip — ExpenseCategory | 1 : 5..* | FK NOT NULL | "최소 5개"는 코드가 보장: 생성 시 기본 5개 추가, 기본 카테고리 삭제 불가 |
 | Trip — Expense | 1 : 0..* | ✅ | |
-| TripCategory — Expense | 1 : 0..* | ✅ FK. 카테고리를 지우려 하면 사용 중인 지출 때문에 DB가 막는다 | 코드는 지우기 전에 지출을 '기타'로 옮긴다 |
+| ExpenseCategory — Expense | 1 : 0..* | ✅ FK. 카테고리를 지우려 하면 사용 중인 지출 때문에 DB가 막는다 | 코드는 지우기 전에 지출을 '기타'로 옮긴다 |
 | Expense — Settlement | 0..* : 0..* | `settlement_expenses`로 연결, 단 `expense_id`는 FK가 아님 | 진행 중인 요청에 들어간 지출은 다시 고를 수 없음 (코드) |
 | Settlement — SettlementTarget | 1 : 1..* | FK NOT NULL, 한 요청에 같은 멤버 중복 불가 (UNIQUE) | "최소 1명"은 코드가 보장 |
 | SettlementTarget — Member | 0..* : 1 | ✅ FK | |

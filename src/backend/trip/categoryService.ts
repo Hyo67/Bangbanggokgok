@@ -1,4 +1,4 @@
-// Trip 모듈 — TripCategory: 기본 카테고리 생성, TripCategory.deleteCategory
+// Trip 모듈 — ExpenseCategory: 기본 카테고리 생성, ExpenseCategory.deleteCategory
 
 import { DEFAULT_CATEGORY_NAMES, DEFAULT_CATEGORY_TYPES } from '@/shared/domain';
 import type { Sql } from '../common/db';

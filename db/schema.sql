@@ -26,7 +26,7 @@ create table if not exists members (
   unique (trip_id, name)
 );
 
--- TripCategory (Trip 1 : 5..* TripCategory). 기본 카테고리 5개(DefaultCategoryType)는 지울 수 없다.
+-- ExpenseCategory (Trip 1 : 5..* ExpenseCategory). 기본 카테고리 5개(DefaultCategoryType)는 지울 수 없다.
 create table if not exists trip_categories (
   category_id text primary key,
   trip_id     text not null references trips (trip_id) on delete cascade,
@@ -36,7 +36,7 @@ create table if not exists trip_categories (
   unique (trip_id, name)
 );
 
--- Expense (Trip 1 : 0..* Expense, TripCategory 1 : 0..* Expense)
+-- Expense (Trip 1 : 0..* Expense, ExpenseCategory 1 : 0..* Expense)
 create table if not exists expenses (
   expense_id  text primary key,
   trip_id     text not null references trips (trip_id) on delete cascade,

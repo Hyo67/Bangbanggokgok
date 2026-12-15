@@ -37,7 +37,7 @@ export interface Member {
   name: string;
 }
 
-/* ---------- TripCategory ---------- */
+/* ---------- ExpenseCategory ---------- */
 
 export const DEFAULT_CATEGORY_TYPES = ['FOOD', 'TRANSPORT', 'ACCOMMODATION', 'SHOPPING', 'ETC'] as const;
 export type DefaultCategoryType = (typeof DEFAULT_CATEGORY_TYPES)[number];
@@ -51,7 +51,7 @@ export const DEFAULT_CATEGORY_NAMES: Record<DefaultCategoryType, string> = {
   ETC: '기타',
 };
 
-export interface TripCategory {
+export interface ExpenseCategory {
   categoryId: string;
   tripId: string;
   name: string;
@@ -60,7 +60,7 @@ export interface TripCategory {
 }
 
 // 기본 카테고리는 이름을 바꾸거나 지울 수 없으므로 이름으로 종류를 알 수 있다.
-export const defaultTypeOf = (c: Pick<TripCategory, 'name' | 'isDefault'>): DefaultCategoryType | null =>
+export const defaultTypeOf = (c: Pick<ExpenseCategory, 'name' | 'isDefault'>): DefaultCategoryType | null =>
   c.isDefault ? (DEFAULT_CATEGORY_TYPES.find((t) => DEFAULT_CATEGORY_NAMES[t] === c.name) ?? null) : null;
 
 /* ---------- Expense ---------- */
@@ -151,7 +151,7 @@ export interface Trip {
   createdAt: string;
   version: number; // 다른 멤버의 변경을 알아채기 위한 버전
   members: Member[];
-  categories: TripCategory[]; // sortOrder 순
+  categories: ExpenseCategory[]; // sortOrder 순
   expenses: Expense[]; // 저장된 순서 그대로
   settlements: Settlement[]; // 최신순
 }

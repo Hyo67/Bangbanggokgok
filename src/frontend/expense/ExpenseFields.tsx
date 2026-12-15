@@ -3,7 +3,7 @@
 // 지출 기록 화면과 수정 시트가 함께 쓰는 입력 필드
 
 import { useState, type ChangeEvent, type ReactNode } from 'react';
-import type { Currency, Expense, Trip, TripCategory } from '@/shared/domain';
+import type { Currency, Expense, Trip, ExpenseCategory } from '@/shared/domain';
 import { api, errorText } from '../common/api';
 import { categoryLook, Icon } from '../common/Icon';
 import { fmtDate, parseAmount, rateLabel, won } from '../common/format';
@@ -42,7 +42,7 @@ const usesLive = (d: ExpenseDraft) => d.rateMode !== 'fixed' && d.liveRate != nu
 const draftRate = (trip: Trip, d: ExpenseDraft) => (usesLive(d) ? d.liveRate : trip.fixedExchangeRate);
 
 // FR-2.3: 이 여행방에서 많이 쓴 카테고리를 앞쪽에 둔다. 횟수가 같으면 카테고리 순서(sortOrder)를 따른다.
-export function sortedCategories(trip: Trip): TripCategory[] {
+export function sortedCategories(trip: Trip): ExpenseCategory[] {
   const used = new Map<string, number>();
   for (const e of trip.expenses) used.set(e.categoryId, (used.get(e.categoryId) ?? 0) + 1);
   return [...trip.categories].sort((a, b) => (used.get(b.categoryId) ?? 0) - (used.get(a.categoryId) ?? 0) || a.sortOrder - b.sortOrder);
